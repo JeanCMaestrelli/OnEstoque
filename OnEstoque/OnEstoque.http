@@ -1,0 +1,6 @@
+@OnEstoque_HostAddress = http://localhost:5095
+
+GET {{OnEstoque_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
