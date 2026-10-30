@@ -12,8 +12,8 @@ using OnEstoque.Data;
 namespace OnEstoque.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260810161306_AddColumFornecedorIdEstoques")]
-    partial class AddColumFornecedorIdEstoques
+    [Migration("20261008001335_AddEstoqueMinIdeal")]
+    partial class AddEstoqueMinIdeal
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,97 @@ namespace OnEstoque.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("OnEstoque.Models.AprovacaoStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Status")
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_aprovacaostatus");
+
+                    b.HasIndex("Id", "Status")
+                        .IsUnique()
+                        .HasDatabaseName("ix_aprovacaostatus_id_status");
+
+                    b.ToTable("aprovacaostatus");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Status = "Pendente"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Status = "Aprovado"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Status = "Rejeitado"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Status = "Aguardando"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Status = "Cancelado"
+                        });
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.EstoqueStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_estoquestatus");
+
+                    b.HasIndex("Id", "Status")
+                        .IsUnique()
+                        .HasDatabaseName("ix_estoquestatus_id_status");
+
+                    b.ToTable("estoquestatus");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Status = "Ideal"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Status = "Atenção"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Status = "Crítico"
+                        });
+                });
 
             modelBuilder.Entity("OnEstoque.Models.EstoquesFiliais", b =>
                 {
@@ -46,9 +137,13 @@ namespace OnEstoque.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("createdby");
 
-                    b.Property<decimal>("CustoTotalizado")
+                    b.Property<decimal>("CustoMedio")
                         .HasColumnType("numeric(18,2)")
-                        .HasColumnName("custototalizado");
+                        .HasColumnName("customedio");
+
+                    b.Property<decimal>("CustoTotal")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("custototal");
 
                     b.Property<bool>("Deleted")
                         .HasColumnType("boolean")
@@ -70,17 +165,17 @@ namespace OnEstoque.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("estoqueminimo");
 
+                    b.Property<int>("EstoqueStatusId")
+                        .HasColumnType("integer")
+                        .HasColumnName("estoquestatusid");
+
                     b.Property<int>("FilialId")
                         .HasColumnType("integer")
                         .HasColumnName("filialid");
 
-                    b.Property<int>("FornecedorId")
+                    b.Property<int>("InsumoId")
                         .HasColumnType("integer")
-                        .HasColumnName("fornecedorid");
-
-                    b.Property<int>("InsumoFornecedorId")
-                        .HasColumnType("integer")
-                        .HasColumnName("insumofornecedorid");
+                        .HasColumnName("insumoid");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
@@ -105,27 +200,27 @@ namespace OnEstoque.Migrations
                     b.HasKey("Id")
                         .HasName("pk_estoquesfiliais");
 
+                    b.HasIndex("EstoqueStatusId")
+                        .HasDatabaseName("ix_estoquesfiliais_estoquestatusid");
+
                     b.HasIndex("FilialId")
                         .HasDatabaseName("ix_estoquesfiliais_filialid");
 
-                    b.HasIndex("FornecedorId")
-                        .HasDatabaseName("ix_estoquesfiliais_fornecedorid");
-
-                    b.HasIndex("InsumoFornecedorId")
-                        .HasDatabaseName("ix_estoquesfiliais_insumofornecedorid");
+                    b.HasIndex("InsumoId")
+                        .HasDatabaseName("ix_estoquesfiliais_insumoid");
 
                     b.HasIndex("TenantId", "Codigo")
                         .IsUnique()
                         .HasDatabaseName("ix_estoquesfiliais_tenantid_codigo")
                         .HasFilter("deleted = false");
 
+                    b.HasIndex("TenantId", "FilialId", "InsumoId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_estoquesfiliais_tenantid_filialid_insumoid")
+                        .HasFilter("deleted = false");
+
                     b.HasIndex("TenantId", "IsActive", "Deleted")
                         .HasDatabaseName("ix_estoquesfiliais_tenantid_isactive_deleted");
-
-                    b.HasIndex("TenantId", "FilialId", "FornecedorId", "InsumoFornecedorId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_estoquesfiliais_tenantid_filialid_fornecedorid_insumofornec~")
-                        .HasFilter("deleted = false");
 
                     b.ToTable("estoquesfiliais");
                 });
@@ -398,6 +493,14 @@ namespace OnEstoque.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("deletedby");
 
+                    b.Property<decimal>("EstoqueIdeal")
+                        .HasColumnType("numeric")
+                        .HasColumnName("estoqueideal");
+
+                    b.Property<decimal>("EstoqueMinimo")
+                        .HasColumnType("numeric")
+                        .HasColumnName("estoqueminimo");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("isactive");
@@ -429,13 +532,13 @@ namespace OnEstoque.Migrations
                     b.HasIndex("UnidadeMedidaId")
                         .HasDatabaseName("ix_insumos_unidademedidaid");
 
-                    b.HasIndex("TenantId", "Codigo")
-                        .HasDatabaseName("ix_insumos_tenantid_codigo");
-
                     b.HasIndex("TenantId", "Nome")
                         .IsUnique()
                         .HasDatabaseName("ix_insumos_tenantid_nome")
                         .HasFilter("deleted = false");
+
+                    b.HasIndex("TenantId", "Id", "UnidadeMedidaId")
+                        .HasDatabaseName("ix_insumos_tenantid_id_unidademedidaid");
 
                     b.HasIndex("TenantId", "IsActive", "Deleted")
                         .HasDatabaseName("ix_insumos_tenantid_isactive_deleted");
@@ -529,7 +632,7 @@ namespace OnEstoque.Migrations
                     b.ToTable("insumosfornecedores");
                 });
 
-            modelBuilder.Entity("OnEstoque.Models.MovimentosTipos", b =>
+            modelBuilder.Entity("OnEstoque.Models.MovimentosEstoque", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -537,6 +640,10 @@ namespace OnEstoque.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AprovStatusId")
+                        .HasColumnType("integer")
+                        .HasColumnName("aprovstatusid");
 
                     b.Property<int>("Codigo")
                         .HasColumnType("integer")
@@ -551,7 +658,9 @@ namespace OnEstoque.Migrations
                         .HasColumnName("createdby");
 
                     b.Property<bool>("Deleted")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
+                        .HasDefaultValue(false)
                         .HasColumnName("deleted");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -562,14 +671,21 @@ namespace OnEstoque.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("deletedby");
 
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean")
-                        .HasColumnName("isactive");
+                    b.Property<int>("FilialId")
+                        .HasColumnType("integer")
+                        .HasColumnName("filialid");
 
-                    b.Property<string>("Movimento")
-                        .IsRequired()
+                    b.Property<int?>("FilialTransfId")
+                        .HasColumnType("integer")
+                        .HasColumnName("filialtransfid");
+
+                    b.Property<string>("Motivo")
                         .HasColumnType("text")
-                        .HasColumnName("movimento");
+                        .HasColumnName("motivo");
+
+                    b.Property<int>("MovimentoTipoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("movimentotipoid");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
@@ -583,18 +699,180 @@ namespace OnEstoque.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("updatedby");
 
+                    b.Property<int?>("UsuarioAprovadorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("usuarioaprovadorid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_movimentosestoque");
+
+                    b.HasIndex("AprovStatusId")
+                        .HasDatabaseName("ix_movimentosestoque_aprovstatusid");
+
+                    b.HasIndex("FilialId")
+                        .HasDatabaseName("ix_movimentosestoque_filialid");
+
+                    b.HasIndex("FilialTransfId")
+                        .HasDatabaseName("ix_movimentosestoque_filialtransfid");
+
+                    b.HasIndex("MovimentoTipoId")
+                        .HasDatabaseName("ix_movimentosestoque_movimentotipoid");
+
+                    b.HasIndex("UsuarioAprovadorId")
+                        .HasDatabaseName("ix_movimentosestoque_usuarioaprovadorid");
+
+                    b.HasIndex("TenantId", "Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_movimentosestoque_tenantid_codigo")
+                        .HasFilter("deleted = false");
+
+                    b.HasIndex("TenantId", "FilialId")
+                        .HasDatabaseName("ix_movimentosestoque_tenantid_filialid");
+
+                    b.HasIndex("TenantId", "FilialId", "AprovStatusId")
+                        .HasDatabaseName("ix_movimentosestoque_tenantid_filialid_aprovstatusid");
+
+                    b.HasIndex("TenantId", "FilialId", "CreatedAt")
+                        .HasDatabaseName("ix_movimentosestoque_tenantid_filialid_createdat");
+
+                    b.HasIndex("TenantId", "FilialId", "FilialTransfId")
+                        .HasDatabaseName("ix_movimentosestoque_tenantid_filialid_filialtransfid");
+
+                    b.HasIndex("TenantId", "FilialId", "MovimentoTipoId")
+                        .HasDatabaseName("ix_movimentosestoque_tenantid_filialid_movimentotipoid");
+
+                    b.HasIndex("TenantId", "FilialId", "UsuarioAprovadorId")
+                        .HasDatabaseName("ix_movimentosestoque_tenantid_filialid_usuarioaprovadorid");
+
+                    b.ToTable("movimentosestoque");
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.MovimentosEstoqueItens", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("createdat");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("createdby");
+
+                    b.Property<decimal>("CustoTotal")
+                        .HasColumnType("numeric")
+                        .HasColumnName("custototal");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deletedat");
+
+                    b.Property<int?>("DeletedBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("deletedby");
+
+                    b.Property<int>("FornecedorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("fornecedorid");
+
+                    b.Property<int>("InsumoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("insumoid");
+
+                    b.Property<int>("MovimentosEstoqueId")
+                        .HasColumnType("integer")
+                        .HasColumnName("movimentosestoqueid");
+
+                    b.Property<decimal>("Quantidade")
+                        .HasColumnType("numeric")
+                        .HasColumnName("quantidade");
+
+                    b.Property<decimal>("QuantidadeAtual")
+                        .HasColumnType("numeric")
+                        .HasColumnName("quantidadeatual");
+
+                    b.Property<int>("UnidadeMedidaId")
+                        .HasColumnType("integer")
+                        .HasColumnName("unidademedidaid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("updatedat");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("updatedby");
+
+                    b.Property<decimal>("ValorUnitario")
+                        .HasColumnType("numeric")
+                        .HasColumnName("valorunitario");
+
+                    b.HasKey("Id")
+                        .HasName("pk_movimentosestoqueitens");
+
+                    b.HasIndex("InsumoId")
+                        .HasDatabaseName("ix_movimentosestoqueitens_insumoid");
+
+                    b.HasIndex("MovimentosEstoqueId")
+                        .HasDatabaseName("ix_movimentosestoqueitens_movimentosestoqueid");
+
+                    b.ToTable("movimentosestoqueitens");
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.MovimentosTipos", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Movimento")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("movimento");
+
                     b.HasKey("Id")
                         .HasName("pk_movimentostipos");
 
-                    b.HasIndex("TenantId", "Movimento")
+                    b.HasIndex("Id", "Movimento")
                         .IsUnique()
-                        .HasDatabaseName("ix_movimentostipos_tenantid_movimento")
-                        .HasFilter("deleted = false");
-
-                    b.HasIndex("TenantId", "IsActive", "Deleted")
-                        .HasDatabaseName("ix_movimentostipos_tenantid_isactive_deleted");
+                        .HasDatabaseName("ix_movimentostipos_id_movimento");
 
                     b.ToTable("movimentostipos");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Movimento = "Entrada"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Movimento = "Saida"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Movimento = "Retorno"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Movimento = "Ajuste"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Movimento = "Transferência"
+                        });
                 });
 
             modelBuilder.Entity("OnEstoque.Models.OrdensCompraStatus", b =>
@@ -606,63 +884,51 @@ namespace OnEstoque.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Codigo")
-                        .HasColumnType("integer")
-                        .HasColumnName("codigo");
-
-                    b.Property<DateTime?>("CreatedAt")
-                        .HasColumnType("timestamp without time zone")
-                        .HasColumnName("createdat");
-
-                    b.Property<int?>("CreatedBy")
-                        .HasColumnType("integer")
-                        .HasColumnName("createdby");
-
-                    b.Property<bool>("Deleted")
-                        .HasColumnType("boolean")
-                        .HasColumnName("deleted");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp without time zone")
-                        .HasColumnName("deletedat");
-
-                    b.Property<int?>("DeletedBy")
-                        .HasColumnType("integer")
-                        .HasColumnName("deletedby");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean")
-                        .HasColumnName("isactive");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("status");
 
-                    b.Property<int>("TenantId")
-                        .HasColumnType("integer")
-                        .HasColumnName("tenantid");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp without time zone")
-                        .HasColumnName("updatedat");
-
-                    b.Property<int?>("UpdatedBy")
-                        .HasColumnType("integer")
-                        .HasColumnName("updatedby");
-
                     b.HasKey("Id")
                         .HasName("pk_ordenscomprastatus");
 
-                    b.HasIndex("TenantId", "Status")
+                    b.HasIndex("Id", "Status")
                         .IsUnique()
-                        .HasDatabaseName("ix_ordenscomprastatus_tenantid_status")
-                        .HasFilter("deleted = false");
-
-                    b.HasIndex("TenantId", "IsActive", "Deleted")
-                        .HasDatabaseName("ix_ordenscomprastatus_tenantid_isactive_deleted");
+                        .HasDatabaseName("ix_ordenscomprastatus_id_status");
 
                     b.ToTable("ordenscomprastatus");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Status = "Pendente"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Status = "AReceber"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Status = "RecebidoParcial"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Status = "RecebidoTotal"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Status = "CanceladoTotal"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Status = "CanceladoParcial"
+                        });
                 });
 
             modelBuilder.Entity("OnEstoque.Models.OrdensExpedienteStatus", b =>
@@ -674,63 +940,36 @@ namespace OnEstoque.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Codigo")
-                        .HasColumnType("integer")
-                        .HasColumnName("codigo");
-
-                    b.Property<DateTime?>("CreatedAt")
-                        .HasColumnType("timestamp without time zone")
-                        .HasColumnName("createdat");
-
-                    b.Property<int?>("CreatedBy")
-                        .HasColumnType("integer")
-                        .HasColumnName("createdby");
-
-                    b.Property<bool>("Deleted")
-                        .HasColumnType("boolean")
-                        .HasColumnName("deleted");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp without time zone")
-                        .HasColumnName("deletedat");
-
-                    b.Property<int?>("DeletedBy")
-                        .HasColumnType("integer")
-                        .HasColumnName("deletedby");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean")
-                        .HasColumnName("isactive");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("status");
 
-                    b.Property<int>("TenantId")
-                        .HasColumnType("integer")
-                        .HasColumnName("tenantid");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp without time zone")
-                        .HasColumnName("updatedat");
-
-                    b.Property<int?>("UpdatedBy")
-                        .HasColumnType("integer")
-                        .HasColumnName("updatedby");
-
                     b.HasKey("Id")
                         .HasName("pk_ordensexpedientestatus");
 
-                    b.HasIndex("TenantId", "Status")
+                    b.HasIndex("Id", "Status")
                         .IsUnique()
-                        .HasDatabaseName("ix_ordensexpedientestatus_tenantid_status")
-                        .HasFilter("deleted = false");
-
-                    b.HasIndex("TenantId", "IsActive", "Deleted")
-                        .HasDatabaseName("ix_ordensexpedientestatus_tenantid_isactive_deleted");
+                        .HasDatabaseName("ix_ordensexpedientestatus_id_status");
 
                     b.ToTable("ordensexpedientestatus");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Status = "Pendente"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Status = "Aberto"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Status = "Fechado"
+                        });
                 });
 
             modelBuilder.Entity("OnEstoque.Models.Perfis", b =>
@@ -789,6 +1028,9 @@ namespace OnEstoque.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_perfis");
+
+                    b.HasIndex("TenantId", "Id")
+                        .HasDatabaseName("ix_perfis_tenantid_id");
 
                     b.HasIndex("TenantId", "NomePerfil")
                         .IsUnique()
@@ -1139,6 +1381,12 @@ namespace OnEstoque.Migrations
                             Id = 15,
                             CodTela = "CAD_ESTOQUE",
                             NomeTela = "Cadastro de Estoque"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CodTela = "CAD_MOVIMENTOS_ESTOQUE",
+                            NomeTela = "Cadastro de Movimentos de Estoque"
                         });
                 });
 
@@ -1208,6 +1456,11 @@ namespace OnEstoque.Migrations
                     b.HasKey("Id")
                         .HasName("pk_unidadesmedidas");
 
+                    b.HasIndex("TenantId", "UnMedida")
+                        .IsUnique()
+                        .HasDatabaseName("ix_unidadesmedidas_tenantid_unmedida")
+                        .HasFilter("deleted = false");
+
                     b.HasIndex("TenantId", "IsActive", "Deleted")
                         .HasDatabaseName("ix_unidadesmedidas_tenantid_isactive_deleted");
 
@@ -1227,6 +1480,18 @@ namespace OnEstoque.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AprovaES")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aprovaes");
+
+                    b.Property<bool>("AprovaOC")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aprovaoc");
+
+                    b.Property<bool>("AprovaOE")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aprovaoe");
 
                     b.Property<int>("Codigo")
                         .HasColumnType("integer")
@@ -1319,21 +1584,21 @@ namespace OnEstoque.Migrations
 
             modelBuilder.Entity("OnEstoque.Models.EstoquesFiliais", b =>
                 {
+                    b.HasOne("OnEstoque.Models.EstoqueStatus", null)
+                        .WithMany()
+                        .HasForeignKey("EstoqueStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("OnEstoque.Models.Filiais", null)
                         .WithMany()
                         .HasForeignKey("FilialId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("OnEstoque.Models.Fornecedores", null)
+                    b.HasOne("OnEstoque.Models.Insumos", null)
                         .WithMany()
-                        .HasForeignKey("FornecedorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("OnEstoque.Models.InsumosFornecedores", null)
-                        .WithMany()
-                        .HasForeignKey("InsumoFornecedorId")
+                        .HasForeignKey("InsumoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -1358,6 +1623,52 @@ namespace OnEstoque.Migrations
                     b.HasOne("OnEstoque.Models.Insumos", null)
                         .WithMany()
                         .HasForeignKey("InsumoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.MovimentosEstoque", b =>
+                {
+                    b.HasOne("OnEstoque.Models.AprovacaoStatus", null)
+                        .WithMany()
+                        .HasForeignKey("AprovStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnEstoque.Models.Filiais", null)
+                        .WithMany()
+                        .HasForeignKey("FilialId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnEstoque.Models.Filiais", null)
+                        .WithMany()
+                        .HasForeignKey("FilialTransfId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("OnEstoque.Models.MovimentosTipos", null)
+                        .WithMany()
+                        .HasForeignKey("MovimentoTipoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnEstoque.Models.Usuarios", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioAprovadorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.MovimentosEstoqueItens", b =>
+                {
+                    b.HasOne("OnEstoque.Models.Insumos", null)
+                        .WithMany()
+                        .HasForeignKey("InsumoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnEstoque.Models.MovimentosEstoque", null)
+                        .WithMany()
+                        .HasForeignKey("MovimentosEstoqueId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

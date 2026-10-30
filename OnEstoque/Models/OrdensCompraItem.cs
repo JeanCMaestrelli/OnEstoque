@@ -18,6 +18,9 @@
         public decimal QuantidadeRecebida { get; set; }
         public decimal PrecoUnitario { get; set; }
         public bool Conferido { get; set; } = false;
+        public bool Cancelado { get; set; }
+        public DateTime? ConferidoAt { get; set; }
+        public int? ConferidoBy { get; set; }
         public string? Observacao { get; set; }
 
 

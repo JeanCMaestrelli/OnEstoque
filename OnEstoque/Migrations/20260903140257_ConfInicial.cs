@@ -9,11 +9,37 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace OnEstoque.Migrations
 {
     /// <inheritdoc />
-    public partial class CriacaoInicial : Migration
+    public partial class ConfInicial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "aprovacaostatus",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    status = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_aprovacaostatus", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "estoquestatus",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    status = table.Column<string>(type: "text", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_estoquestatus", x => x.id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "filiais",
                 columns: table => new
@@ -85,17 +111,7 @@ namespace OnEstoque.Migrations
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    tenantid = table.Column<int>(type: "integer", nullable: false),
-                    codigo = table.Column<int>(type: "integer", nullable: false),
-                    movimento = table.Column<string>(type: "text", nullable: false),
-                    createdat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    createdby = table.Column<int>(type: "integer", nullable: true),
-                    updatedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    updatedby = table.Column<int>(type: "integer", nullable: true),
-                    deletedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    deletedby = table.Column<int>(type: "integer", nullable: true),
-                    isactive = table.Column<bool>(type: "boolean", nullable: false),
-                    deleted = table.Column<bool>(type: "boolean", nullable: false)
+                    movimento = table.Column<string>(type: "text", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -108,17 +124,7 @@ namespace OnEstoque.Migrations
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    tenantid = table.Column<int>(type: "integer", nullable: false),
-                    codigo = table.Column<int>(type: "integer", nullable: false),
-                    status = table.Column<string>(type: "text", nullable: false),
-                    createdat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    createdby = table.Column<int>(type: "integer", nullable: true),
-                    updatedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    updatedby = table.Column<int>(type: "integer", nullable: true),
-                    deletedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    deletedby = table.Column<int>(type: "integer", nullable: true),
-                    isactive = table.Column<bool>(type: "boolean", nullable: false),
-                    deleted = table.Column<bool>(type: "boolean", nullable: false)
+                    status = table.Column<string>(type: "text", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -131,17 +137,7 @@ namespace OnEstoque.Migrations
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    tenantid = table.Column<int>(type: "integer", nullable: false),
-                    codigo = table.Column<int>(type: "integer", nullable: false),
-                    status = table.Column<string>(type: "text", nullable: false),
-                    createdat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    createdby = table.Column<int>(type: "integer", nullable: true),
-                    updatedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    updatedby = table.Column<int>(type: "integer", nullable: true),
-                    deletedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    deletedby = table.Column<int>(type: "integer", nullable: true),
-                    isactive = table.Column<bool>(type: "boolean", nullable: false),
-                    deleted = table.Column<bool>(type: "boolean", nullable: false)
+                    status = table.Column<string>(type: "text", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -258,6 +254,9 @@ namespace OnEstoque.Migrations
                     nome = table.Column<string>(type: "text", nullable: true),
                     login = table.Column<string>(type: "text", nullable: true),
                     senha = table.Column<string>(type: "text", nullable: true),
+                    aprovaes = table.Column<bool>(type: "boolean", nullable: false),
+                    aprovaoc = table.Column<bool>(type: "boolean", nullable: false),
+                    aprovaoe = table.Column<bool>(type: "boolean", nullable: false),
                     veroutrasfiliais = table.Column<bool>(type: "boolean", nullable: false),
                     createdat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     createdby = table.Column<int>(type: "integer", nullable: true),
@@ -356,6 +355,111 @@ namespace OnEstoque.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "movimentosestoque",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    tenantid = table.Column<int>(type: "integer", nullable: false),
+                    filialid = table.Column<int>(type: "integer", nullable: false),
+                    filialtransfid = table.Column<int>(type: "integer", nullable: false),
+                    codigo = table.Column<int>(type: "integer", nullable: false),
+                    movimentotipoid = table.Column<int>(type: "integer", nullable: false),
+                    motivo = table.Column<string>(type: "text", nullable: true),
+                    aprovstatusid = table.Column<int>(type: "integer", nullable: false),
+                    usuarioaprovadorid = table.Column<int>(type: "integer", nullable: false),
+                    createdat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    createdby = table.Column<int>(type: "integer", nullable: true),
+                    updatedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    updatedby = table.Column<int>(type: "integer", nullable: true),
+                    deletedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    deletedby = table.Column<int>(type: "integer", nullable: true),
+                    deleted = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_movimentosestoque", x => x.id);
+                    table.ForeignKey(
+                        name: "FK_movimentosestoque_aprovacaostatus_aprovstatusid",
+                        column: x => x.aprovstatusid,
+                        principalTable: "aprovacaostatus",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_movimentosestoque_filiais_filialid",
+                        column: x => x.filialid,
+                        principalTable: "filiais",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_movimentosestoque_filiais_filialtransfid",
+                        column: x => x.filialtransfid,
+                        principalTable: "filiais",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_movimentosestoque_movimentostipos_movimentotipoid",
+                        column: x => x.movimentotipoid,
+                        principalTable: "movimentostipos",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_movimentosestoque_usuarios_usuarioaprovadorid",
+                        column: x => x.usuarioaprovadorid,
+                        principalTable: "usuarios",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "estoquesfiliais",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    tenantid = table.Column<int>(type: "integer", nullable: false),
+                    codigo = table.Column<int>(type: "integer", nullable: false),
+                    filialid = table.Column<int>(type: "integer", nullable: false),
+                    insumoid = table.Column<int>(type: "integer", nullable: false),
+                    estoquestatusid = table.Column<int>(type: "integer", nullable: false),
+                    quantidadeatual = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    customedio = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    custototal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    estoqueminimo = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    estoqueideal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    createdat = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    createdby = table.Column<int>(type: "integer", nullable: true),
+                    updatedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    updatedby = table.Column<int>(type: "integer", nullable: true),
+                    deletedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    deletedby = table.Column<int>(type: "integer", nullable: true),
+                    isactive = table.Column<bool>(type: "boolean", nullable: false),
+                    deleted = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_estoquesfiliais", x => x.id);
+                    table.ForeignKey(
+                        name: "FK_estoquesfiliais_estoquestatus_estoquestatusid",
+                        column: x => x.estoquestatusid,
+                        principalTable: "estoquestatus",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_estoquesfiliais_filiais_filialid",
+                        column: x => x.filialid,
+                        principalTable: "filiais",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_estoquesfiliais_insumos_insumoid",
+                        column: x => x.insumoid,
+                        principalTable: "insumos",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "insumosfornecedores",
                 columns: table => new
                 {
@@ -393,43 +497,98 @@ namespace OnEstoque.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "estoquesfiliais",
+                name: "movimentosestoqueitens",
                 columns: table => new
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    tenantid = table.Column<int>(type: "integer", nullable: false),
-                    codigo = table.Column<int>(type: "integer", nullable: false),
-                    filialid = table.Column<int>(type: "integer", nullable: false),
-                    insumofornecedorid = table.Column<int>(type: "integer", nullable: false),
-                    quantidadeatual = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
-                    custototalizado = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
-                    estoqueminimo = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
-                    estoqueideal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
-                    createdat = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    movimentosestoqueid = table.Column<int>(type: "integer", nullable: false),
+                    insumoid = table.Column<int>(type: "integer", nullable: false),
+                    fornecedorid = table.Column<int>(type: "integer", nullable: false),
+                    unidademedidaid = table.Column<int>(type: "integer", nullable: false),
+                    quantidade = table.Column<decimal>(type: "numeric", nullable: false),
+                    quantidadeatual = table.Column<decimal>(type: "numeric", nullable: false),
+                    valorunitario = table.Column<decimal>(type: "numeric", nullable: false),
+                    custototal = table.Column<decimal>(type: "numeric", nullable: false),
+                    createdat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     createdby = table.Column<int>(type: "integer", nullable: true),
                     updatedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     updatedby = table.Column<int>(type: "integer", nullable: true),
                     deletedat = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    deletedby = table.Column<int>(type: "integer", nullable: true),
-                    isactive = table.Column<bool>(type: "boolean", nullable: false),
-                    deleted = table.Column<bool>(type: "boolean", nullable: false)
+                    deletedby = table.Column<int>(type: "integer", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_estoquesfiliais", x => x.id);
+                    table.PrimaryKey("pk_movimentosestoqueitens", x => x.id);
                     table.ForeignKey(
-                        name: "FK_estoquesfiliais_filiais_filialid",
-                        column: x => x.filialid,
-                        principalTable: "filiais",
+                        name: "FK_movimentosestoqueitens_insumos_insumoid",
+                        column: x => x.insumoid,
+                        principalTable: "insumos",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_estoquesfiliais_insumosfornecedores_insumofornecedorid",
-                        column: x => x.insumofornecedorid,
-                        principalTable: "insumosfornecedores",
+                        name: "FK_movimentosestoqueitens_movimentosestoque_movimentosestoqueid",
+                        column: x => x.movimentosestoqueid,
+                        principalTable: "movimentosestoque",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.InsertData(
+                table: "aprovacaostatus",
+                columns: new[] { "id", "status" },
+                values: new object[,]
+                {
+                    { 1, "Pendente" },
+                    { 2, "Aprovado" },
+                    { 3, "Rejeitado" },
+                    { 4, "Aguardando" },
+                    { 5, "Cancelado" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "estoquestatus",
+                columns: new[] { "id", "status" },
+                values: new object[,]
+                {
+                    { 1, "Ideal" },
+                    { 2, "Atenção" },
+                    { 3, "Crítico" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "movimentostipos",
+                columns: new[] { "id", "movimento" },
+                values: new object[,]
+                {
+                    { 1, "Entrada" },
+                    { 2, "Saida" },
+                    { 3, "Retorno" },
+                    { 4, "Ajuste" },
+                    { 5, "Transferência" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "ordenscomprastatus",
+                columns: new[] { "id", "status" },
+                values: new object[,]
+                {
+                    { 1, "Pendente" },
+                    { 2, "AReceber" },
+                    { 3, "RecebidoParcial" },
+                    { 4, "RecebidoTotal" },
+                    { 5, "CanceladoTotal" },
+                    { 6, "CanceladoParcial" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "ordensexpedientestatus",
+                columns: new[] { "id", "status" },
+                values: new object[,]
+                {
+                    { 1, "Pendente" },
+                    { 2, "Aberto" },
+                    { 3, "Fechado" }
                 });
 
             migrationBuilder.InsertData(
@@ -451,8 +610,20 @@ namespace OnEstoque.Migrations
                     { 12, "CAD_STATUS_OE", "Cadastro de Status O.E" },
                     { 13, "CAD_TIPO_MOVIMENTO", "Cadastro de Tipo de Movimento" },
                     { 14, "CAD_INSUMOS_FORNECEDOR", "Cadastro de Insumos do Fornecedor" },
-                    { 15, "CAD_ESTOQUE", "Cadastro de Estoque" }
+                    { 15, "CAD_ESTOQUE", "Cadastro de Estoque" },
+                    { 16, "CAD_MOVIMENTOS_ESTOQUE", "Cadastro de Movimentos de Estoque" }
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_aprovacaostatus_id_status",
+                table: "aprovacaostatus",
+                columns: new[] { "id", "status" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_estoquesfiliais_estoquestatusid",
+                table: "estoquesfiliais",
+                column: "estoquestatusid");
 
             migrationBuilder.CreateIndex(
                 name: "ix_estoquesfiliais_filialid",
@@ -460,9 +631,9 @@ namespace OnEstoque.Migrations
                 column: "filialid");
 
             migrationBuilder.CreateIndex(
-                name: "ix_estoquesfiliais_insumofornecedorid",
+                name: "ix_estoquesfiliais_insumoid",
                 table: "estoquesfiliais",
-                column: "insumofornecedorid");
+                column: "insumoid");
 
             migrationBuilder.CreateIndex(
                 name: "ix_estoquesfiliais_tenantid_codigo",
@@ -472,9 +643,9 @@ namespace OnEstoque.Migrations
                 filter: "deleted = false");
 
             migrationBuilder.CreateIndex(
-                name: "ix_estoquesfiliais_tenantid_filialid_insumofornecedorid",
+                name: "ix_estoquesfiliais_tenantid_filialid_insumoid",
                 table: "estoquesfiliais",
-                columns: new[] { "tenantid", "filialid", "insumofornecedorid" },
+                columns: new[] { "tenantid", "filialid", "insumoid" },
                 unique: true,
                 filter: "deleted = false");
 
@@ -482,6 +653,12 @@ namespace OnEstoque.Migrations
                 name: "ix_estoquesfiliais_tenantid_isactive_deleted",
                 table: "estoquesfiliais",
                 columns: new[] { "tenantid", "isactive", "deleted" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_estoquestatus_id_status",
+                table: "estoquestatus",
+                columns: new[] { "id", "status" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "ix_filiais_tenantid_cnpj",
@@ -532,9 +709,9 @@ namespace OnEstoque.Migrations
                 columns: new[] { "tenantid", "razaosocial" });
 
             migrationBuilder.CreateIndex(
-                name: "ix_insumos_tenantid_codigo",
+                name: "ix_insumos_tenantid_id_unidademedidaid",
                 table: "insumos",
-                columns: new[] { "tenantid", "codigo" });
+                columns: new[] { "tenantid", "id", "unidademedidaid" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_insumos_tenantid_isactive_deleted",
@@ -583,40 +760,99 @@ namespace OnEstoque.Migrations
                 columns: new[] { "tenantid", "isactive", "deleted" });
 
             migrationBuilder.CreateIndex(
-                name: "ix_movimentostipos_tenantid_isactive_deleted",
+                name: "ix_movimentosestoque_aprovstatusid",
+                table: "movimentosestoque",
+                column: "aprovstatusid");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoque_filialid",
+                table: "movimentosestoque",
+                column: "filialid");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoque_filialtransfid",
+                table: "movimentosestoque",
+                column: "filialtransfid");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoque_movimentotipoid",
+                table: "movimentosestoque",
+                column: "movimentotipoid");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoque_tenantid_codigo",
+                table: "movimentosestoque",
+                columns: new[] { "tenantid", "codigo" },
+                unique: true,
+                filter: "deleted = false");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoque_tenantid_filialid",
+                table: "movimentosestoque",
+                columns: new[] { "tenantid", "filialid" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoque_tenantid_filialid_aprovstatusid",
+                table: "movimentosestoque",
+                columns: new[] { "tenantid", "filialid", "aprovstatusid" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoque_tenantid_filialid_createdat",
+                table: "movimentosestoque",
+                columns: new[] { "tenantid", "filialid", "createdat" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoque_tenantid_filialid_filialtransfid",
+                table: "movimentosestoque",
+                columns: new[] { "tenantid", "filialid", "filialtransfid" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoque_tenantid_filialid_movimentotipoid",
+                table: "movimentosestoque",
+                columns: new[] { "tenantid", "filialid", "movimentotipoid" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoque_tenantid_filialid_usuarioaprovadorid",
+                table: "movimentosestoque",
+                columns: new[] { "tenantid", "filialid", "usuarioaprovadorid" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoque_usuarioaprovadorid",
+                table: "movimentosestoque",
+                column: "usuarioaprovadorid");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoqueitens_insumoid",
+                table: "movimentosestoqueitens",
+                column: "insumoid");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentosestoqueitens_movimentosestoqueid",
+                table: "movimentosestoqueitens",
+                column: "movimentosestoqueid");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_movimentostipos_id_movimento",
                 table: "movimentostipos",
-                columns: new[] { "tenantid", "isactive", "deleted" });
+                columns: new[] { "id", "movimento" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_movimentostipos_tenantid_movimento",
-                table: "movimentostipos",
-                columns: new[] { "tenantid", "movimento" },
-                unique: true,
-                filter: "deleted = false");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_ordenscomprastatus_tenantid_isactive_deleted",
+                name: "ix_ordenscomprastatus_id_status",
                 table: "ordenscomprastatus",
-                columns: new[] { "tenantid", "isactive", "deleted" });
+                columns: new[] { "id", "status" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_ordenscomprastatus_tenantid_status",
-                table: "ordenscomprastatus",
-                columns: new[] { "tenantid", "status" },
-                unique: true,
-                filter: "deleted = false");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_ordensexpedientestatus_tenantid_isactive_deleted",
+                name: "ix_ordensexpedientestatus_id_status",
                 table: "ordensexpedientestatus",
-                columns: new[] { "tenantid", "isactive", "deleted" });
+                columns: new[] { "id", "status" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_ordensexpedientestatus_tenantid_status",
-                table: "ordensexpedientestatus",
-                columns: new[] { "tenantid", "status" },
-                unique: true,
-                filter: "deleted = false");
+                name: "ix_perfis_tenantid_id",
+                table: "perfis",
+                columns: new[] { "tenantid", "id" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_perfis_tenantid_isactive_deleted",
@@ -690,6 +926,13 @@ namespace OnEstoque.Migrations
                 columns: new[] { "tenantid", "isactive", "deleted" });
 
             migrationBuilder.CreateIndex(
+                name: "ix_unidadesmedidas_tenantid_unmedida",
+                table: "unidadesmedidas",
+                columns: new[] { "tenantid", "unmedida" },
+                unique: true,
+                filter: "deleted = false");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_unidadesmedidas_tenantid_unmedida_descricao",
                 table: "unidadesmedidas",
                 columns: new[] { "tenantid", "unmedida", "descricao" },
@@ -733,7 +976,10 @@ namespace OnEstoque.Migrations
                 name: "estoquesfiliais");
 
             migrationBuilder.DropTable(
-                name: "movimentostipos");
+                name: "insumosfornecedores");
+
+            migrationBuilder.DropTable(
+                name: "movimentosestoqueitens");
 
             migrationBuilder.DropTable(
                 name: "ordenscomprastatus");
@@ -748,19 +994,7 @@ namespace OnEstoque.Migrations
                 name: "registers");
 
             migrationBuilder.DropTable(
-                name: "usuarios");
-
-            migrationBuilder.DropTable(
-                name: "insumosfornecedores");
-
-            migrationBuilder.DropTable(
-                name: "telas");
-
-            migrationBuilder.DropTable(
-                name: "filiais");
-
-            migrationBuilder.DropTable(
-                name: "perfis");
+                name: "estoquestatus");
 
             migrationBuilder.DropTable(
                 name: "fornecedores");
@@ -769,7 +1003,28 @@ namespace OnEstoque.Migrations
                 name: "insumos");
 
             migrationBuilder.DropTable(
+                name: "movimentosestoque");
+
+            migrationBuilder.DropTable(
+                name: "telas");
+
+            migrationBuilder.DropTable(
                 name: "unidadesmedidas");
+
+            migrationBuilder.DropTable(
+                name: "aprovacaostatus");
+
+            migrationBuilder.DropTable(
+                name: "movimentostipos");
+
+            migrationBuilder.DropTable(
+                name: "usuarios");
+
+            migrationBuilder.DropTable(
+                name: "filiais");
+
+            migrationBuilder.DropTable(
+                name: "perfis");
         }
     }
 }

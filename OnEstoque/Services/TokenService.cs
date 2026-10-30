@@ -23,9 +23,10 @@ namespace OnEstoque.Service
 
             var claims = new List<Claim>
             {
+                new Claim("UserId", user.Id.ToString()),
                 new Claim(ClaimTypes.Name, user?.Login ?? string.Empty),
-                new Claim(ClaimTypes.Role, perfil?.NomePerfil ?? string.Empty),
-                new Claim("TenantId", user?.TenantId.ToString() ?? string.Empty)
+                new Claim("TenantId", user.TenantId.ToString()),
+                new Claim("FilialId", user.FilialId?.ToString() ?? string.Empty)
             };
 
             // Adiciona permissões como claims customizadas
@@ -36,6 +37,12 @@ namespace OnEstoque.Service
                 claims.Add(new Claim($"{perm.CodTela}_Editar", perm.Editar.ToString()));
                 claims.Add(new Claim($"{perm.CodTela}_Excluir", perm.Excluir.ToString()));
             }
+
+            claims.Add(new Claim("VerFiliais", user.VerOutrasFiliais.ToString()));
+            claims.Add(new Claim("AprovaES", user.AprovaES.ToString()));
+            claims.Add(new Claim("AprovaOC", user.AprovaOC.ToString()));
+            claims.Add(new Claim("AprovaOE", user.AprovaOE.ToString()));
+
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {

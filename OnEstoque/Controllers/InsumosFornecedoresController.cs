@@ -12,6 +12,8 @@ public class InsumosFornecedoresController : ControllerBase
     private readonly IInsumosFornecedoresRepository _repo;
     public InsumosFornecedoresController(IInsumosFornecedoresRepository repo) => _repo = repo;
 
+
+
     [HttpPost("tenant/{tenantId}/id/{id}/fornecedor/{fornecedorID}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Post(int tenantId, int id, int fornecedorID,[FromBody] InsumosFornecedores insumoFornecedor)
@@ -25,12 +27,16 @@ public class InsumosFornecedoresController : ControllerBase
         return Ok(ApiResponse.Ok("Insumo cadastrado com sucesso."));
     }
 
-    [HttpGet("tenant/{tenantId}/insumoid/{id}/fornecedor/{fornecedorID}")]
-    public async Task<IActionResult> Get(int tenantId, int id, int fornecedorID)
+
+
+    [HttpGet("tenant/{tenantId}/insumoid/{id}")]
+    public async Task<IActionResult> GetForncecedoresByInsumoIdAsync(int tenantId, int id)
     {
-        var p = await _repo.GetByIdAsync(tenantId, id, fornecedorID);
+        var p = await _repo.GetForncecedoresByInsumoIdAsync(tenantId, id);
         return p == null ? NotFound(ApiResponse.Ok("Insumo não encontrado.")) : Ok(p);
     }
+
+
 
     [HttpGet("tenant/{tenantId}/fornecedor/{fornecedorID}")]
     public async Task<IActionResult> GetByTenant(int tenantId, int fornecedorID)
@@ -38,6 +44,8 @@ public class InsumosFornecedoresController : ControllerBase
         var list = await _repo.GetByTenantAsync(tenantId, fornecedorID);
         return Ok(list);
     }
+
+
 
     [HttpPut("tenant/{tenantId}/id/{id}/fornecedor/{fornecedorID}")]
     [ValidateAntiForgeryToken]
@@ -55,6 +63,9 @@ public class InsumosFornecedoresController : ControllerBase
         await _repo.UpdateAsync(insumoFornecedor);
         return Ok(ApiResponse.Ok("Insumo editado com sucesso."));
     }
+
+
+
 
     [HttpDelete("tenant/{tenantId}/id/{id}/fornecedor/{fornecedorID}/user/{userid}")]
     [ValidateAntiForgeryToken]
@@ -76,6 +87,8 @@ public class InsumosFornecedoresController : ControllerBase
         await _repo.RemoveAsync(existing);
         return Ok("Insumo removido com sucesso.");
     }
+
+
 
     private bool verificarRelacionamento(int TenantId, int InsumoId)
     {

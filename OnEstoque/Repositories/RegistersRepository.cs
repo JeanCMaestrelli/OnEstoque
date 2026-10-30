@@ -65,9 +65,7 @@ namespace OnEstoque.Repositories
                 var perfis = await SeedPerfis(tenant);
                 var usuarioMaster = await SeedUsuarioMaster(tenant, filial, perfis);
                 await SeedPermissoes(tenant, perfis);
-                await SeedStatus(tenant);
                 await SeedUnidadesMedidas(tenant);
-                await SeedMovimentosTipos(tenant);
 
                 await _ctx.SaveChangesAsync();
             }
@@ -129,6 +127,10 @@ namespace OnEstoque.Repositories
                 Senha = tenant.Senha,
                 PerfilId = perfis.First(p => p.NomePerfil == "Master").Id,
                 FilialId = filial.Id,
+                AprovaES = true,//estoque
+                AprovaOC = true,//compras
+                AprovaOE = true,//expediente
+                VerOutrasFiliais = true,
                 IsActive = true,
                 CreatedAt = tenant.CreatedAt,
                 CreatedBy = tenant.TenantId
@@ -167,26 +169,6 @@ namespace OnEstoque.Repositories
             _ctx.Permissoes.AddRange(permissoes);
         }
 
-        private async Task SeedStatus(Registers tenant)
-        {
-            _ctx.OrdensExpedienteStatus.AddRange(new[]
-            {
-                new OrdensExpedienteStatus { TenantId = tenant.TenantId, Status = "EmAbertura", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId },
-                new OrdensExpedienteStatus { TenantId = tenant.TenantId, Status = "Aberto", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId },
-                new OrdensExpedienteStatus { TenantId = tenant.TenantId, Status = "Fechado", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId }
-            });
-
-            _ctx.OrdensCompraStatus.AddRange(new[]
-            {
-                new OrdensCompraStatus { TenantId = tenant.TenantId, Status = "AReceber", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId },
-                new OrdensCompraStatus { TenantId = tenant.TenantId, Status = "RecebidoParcial", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId },
-                new OrdensCompraStatus { TenantId = tenant.TenantId, Status = "RecebidoTotal", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId },
-                new OrdensCompraStatus { TenantId = tenant.TenantId, Status = "CanceladoTotal", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId },
-                new OrdensCompraStatus { TenantId = tenant.TenantId, Status = "CanceladoParcial", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId }
-            });
-            await _ctx.SaveChangesAsync();
-        }
-
         private async Task SeedUnidadesMedidas(Registers tenant)
         {
             _ctx.UnidadesMedidas.AddRange(new[]
@@ -199,20 +181,6 @@ namespace OnEstoque.Repositories
             });
             await _ctx.SaveChangesAsync();
         }
-
-        private async Task SeedMovimentosTipos(Registers tenant)
-        {
-            _ctx.MovimentosTipos.AddRange(new[]
-            {
-                new MovimentosTipos { TenantId = tenant.TenantId, Movimento = "Entrada", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId },
-                new MovimentosTipos { TenantId = tenant.TenantId, Movimento = "Saida", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId },
-                new MovimentosTipos { TenantId = tenant.TenantId, Movimento = "Ajuste", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId },
-                new MovimentosTipos { TenantId = tenant.TenantId, Movimento = "Devolucao", IsActive = true, CreatedAt = tenant.CreatedAt, CreatedBy = tenant.TenantId }
-            });
-            await _ctx.SaveChangesAsync();
-        }
-
-
 
         public async Task<IEnumerable<Registers>> GetAllAsync()
         {

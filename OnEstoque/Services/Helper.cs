@@ -1,5 +1,7 @@
 ﻿using Npgsql;
 using Dapper;
+using OnEstoque.Models;
+using OnEstoque.Dto;
 
 namespace OnEstoque.Services
 {
@@ -23,7 +25,7 @@ namespace OnEstoque.Services
             var result = connection.Query<T>(query, parameters);
             connection.Close();
             return result.ToList();
-        }
+        }  
     }
 
 }

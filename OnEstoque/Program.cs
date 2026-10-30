@@ -8,8 +8,20 @@ using OnEstoque.Interfaces;
 using OnEstoque.Repositories;
 using OnEstoque.Service;
 using OnEstoque.Services;
+using Serilog;
 using System.Text;
+
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Configura Serilog para console, arquivo e Seq
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .WriteTo.File("logs/app.log", rollingInterval: RollingInterval.Day)
+    .WriteTo.Seq("http://localhost:5341") // URL do Seq
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 // Conexão com Postgres
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -88,6 +100,8 @@ builder.Services.AddScoped<IInsumosRepository, InsumosRepository>();
 builder.Services.AddScoped<IFornecedoresRepository, FornecedoresRepository>();
 builder.Services.AddScoped<IInsumosFornecedoresRepository, InsumosFornecedoresRepository>();
 builder.Services.AddScoped<IEstoquesFiliaisRepository, EstoquesFiliaisRepository>();
+builder.Services.AddScoped<IMovimentosEstoqueRepository, MovimentosEstoqueRepository>();
+builder.Services.AddScoped<IOrdensCompraRepository, OrdensCompraRepository>();
 
 // CORS configurável por ambiente (appsettings / variáveis de ambiente)
 var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
@@ -104,14 +118,15 @@ builder.Services.AddCors(options =>
     options.AddPolicy(name: MyAllowSpecificOrigins,
     policy =>
     {
-        policy.WithOrigins(allowedOrigins)
+        policy.WithOrigins("http://localhost:5173")
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials(); // importante para cookies
     });
 });
 
-builder.Services.AddControllers();
+builder.Services.AddScoped<ApiAuthorizationFilter>();
+builder.Services.AddControllers(options => options.Filters.AddService<ApiAuthorizationFilter>());
 
 // Necessário para o filtro [ValidateAntiForgeryToken] funcionar em Controllers de API
 builder.Services.AddMvc();

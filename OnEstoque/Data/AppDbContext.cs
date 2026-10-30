@@ -24,6 +24,13 @@ namespace OnEstoque.Data
         public DbSet<Fornecedores> Fornecedores { get; set; } = null!;
         public DbSet<InsumosFornecedores> InsumosFornecedores { get; set; } = null!;
         public DbSet<EstoquesFiliais> EstoquesFiliais { get; set; } = null!;
+        public DbSet<EstoqueStatus> EstoqueStatus { get; set; } = null!;
+        public DbSet<MovimentosEstoque> MovimentosEstoque { get; set; } = null!;
+        public DbSet<MovimentosEstoqueItens> MovimentosEstoqueItens { get; set; } = null!;
+
+        public DbSet<OrdensCompra> OrdensCompra { get; set; } = null!;
+        public DbSet<OrdensCompraItem> OrdensCompraItem { get; set; } = null!;
+        public DbSet<OrdensCompraHistorico> OrdensCompraHistorico { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -72,6 +79,7 @@ namespace OnEstoque.Data
                 b.Property(x => x.DeletedAt).HasColumnType("timestamp without time zone");
 
                 b.HasIndex(x => new { x.TenantId, x.NomePerfil }).IsUnique();
+                b.HasIndex(x => new { x.TenantId, x.Id });
             });
 
             // Telas
@@ -91,7 +99,8 @@ namespace OnEstoque.Data
                 new Telas { Id = 12, CodTela = "CAD_STATUS_OE", NomeTela = "Cadastro de Status O.E" },
                 new Telas { Id = 13, CodTela = "CAD_TIPO_MOVIMENTO", NomeTela = "Cadastro de Tipo de Movimento" },
                 new Telas { Id = 14, CodTela = "CAD_INSUMOS_FORNECEDOR", NomeTela = "Cadastro de Insumos do Fornecedor" },
-                new Telas { Id = 15, CodTela = "CAD_ESTOQUE", NomeTela = "Cadastro de Estoque" }
+                new Telas { Id = 15, CodTela = "CAD_ESTOQUE", NomeTela = "Cadastro de Estoque" },
+                new Telas { Id = 16, CodTela = "CAD_MOVIMENTOS_ESTOQUE", NomeTela = "Cadastro de Movimentos de Estoque" }
             };
             modelBuilder.Entity<Telas>(b =>
             {
@@ -152,39 +161,7 @@ namespace OnEstoque.Data
                 b.Property(x => x.DeletedAt).HasColumnType("timestamp without time zone");
 
                 b.HasIndex(x => new { x.TenantId, x.UnMedida, x.Descricao }).IsUnique();
-            });
-
-            // OrdensExpedienteStatus
-            modelBuilder.Entity<OrdensExpedienteStatus>(b =>
-            {
-                b.HasKey(x => x.Id);
-                b.Property(x => x.CreatedAt).HasColumnType("timestamp without time zone");
-                b.Property(x => x.UpdatedAt).HasColumnType("timestamp without time zone");
-                b.Property(x => x.DeletedAt).HasColumnType("timestamp without time zone");
-
-                b.HasIndex(x => new { x.TenantId, x.Status }).IsUnique();
-            });
-
-            // OrdensCompraStatus
-            modelBuilder.Entity<OrdensCompraStatus>(b =>
-            {
-                b.HasKey(x => x.Id);
-                b.Property(x => x.CreatedAt).HasColumnType("timestamp without time zone");
-                b.Property(x => x.UpdatedAt).HasColumnType("timestamp without time zone");
-                b.Property(x => x.DeletedAt).HasColumnType("timestamp without time zone");
-
-                b.HasIndex(x => new { x.TenantId, x.Status }).IsUnique();
-            });
-
-            // MovimentosTipos
-            modelBuilder.Entity<MovimentosTipos>(b =>
-            {
-                b.HasKey(x => x.Id);
-                b.Property(x => x.CreatedAt).HasColumnType("timestamp without time zone");
-                b.Property(x => x.UpdatedAt).HasColumnType("timestamp without time zone");
-                b.Property(x => x.DeletedAt).HasColumnType("timestamp without time zone");
-
-                b.HasIndex(x => new { x.TenantId, x.Movimento }).IsUnique();
+                b.HasIndex(x => new { x.TenantId, x.UnMedida }).IsUnique();
             });
 
             // Insumos com FK para UnidadesMedidas
@@ -201,7 +178,7 @@ namespace OnEstoque.Data
                 b.Property(x => x.DeletedAt).HasColumnType("timestamp without time zone");
 
                 b.HasIndex(x => new { x.TenantId, x.Nome }).IsUnique();
-                b.HasIndex(x => new { x.TenantId, x.Codigo });
+                b.HasIndex(x => new { x.TenantId, x.Id, x.UnidadeMedidaId });
             });
 
             // Fornecedores
@@ -257,6 +234,11 @@ namespace OnEstoque.Data
                     .HasForeignKey(x => x.InsumoId)
                     .OnDelete(DeleteBehavior.Restrict);
 
+                b.HasOne<EstoqueStatus>()
+                    .WithMany()
+                    .HasForeignKey(x => x.EstoqueStatusId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.Property(x => x.QuantidadeAtual).HasColumnType("numeric(18,2)");
                 b.Property(x => x.CustoMedio).HasColumnType("numeric(18,2)");
                 b.Property(x => x.CustoTotal).HasColumnType("numeric(18,2)");
@@ -271,6 +253,169 @@ namespace OnEstoque.Data
                 b.HasIndex(x => new { x.TenantId, x.FilialId, x.InsumoId }).IsUnique();
             });
 
+            modelBuilder.Entity<MovimentosEstoque>(b =>
+            {
+                b.HasKey(x => x.Id);
+
+                b.HasOne<Filiais>()
+                    .WithMany()
+                    .HasForeignKey(x => x.FilialId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne<Filiais>()
+                    .WithMany()
+                    .HasForeignKey(x => x.FilialTransfId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne<MovimentosTipos>()
+                    .WithMany()
+                    .HasForeignKey(x => x.MovimentoTipoId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne<AprovacaoStatus>()
+                    .WithMany()
+                    .HasForeignKey(x => x.AprovStatusId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne<Usuarios>()
+                    .WithMany()
+                    .HasForeignKey(x => x.UsuarioAprovadorId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+
+                b.Property(x => x.CreatedAt).HasColumnType("timestamp without time zone");
+                b.Property(x => x.UpdatedAt).HasColumnType("timestamp without time zone");
+                b.Property(x => x.DeletedAt).HasColumnType("timestamp without time zone");
+                b.Property(x => x.Deleted).HasDefaultValue(false);
+
+                b.HasIndex(x => new { x.TenantId, x.Codigo }).IsUnique();
+                b.HasIndex(x => new { x.TenantId, x.FilialId });
+                b.HasIndex(x => new { x.TenantId, x.FilialId, x.UsuarioAprovadorId });
+                b.HasIndex(x => new { x.TenantId, x.FilialId, x.AprovStatusId });
+                b.HasIndex(x => new { x.TenantId, x.FilialId, x.MovimentoTipoId });
+                b.HasIndex(x => new { x.TenantId, x.FilialId, x.CreatedAt });
+                b.HasIndex(x => new { x.TenantId, x.FilialId, x.AprovStatusId });
+                b.HasIndex(x => new { x.TenantId, x.FilialId, x.MovimentoTipoId });
+                b.HasIndex(x => new { x.TenantId, x.FilialId, x.CreatedAt });
+                b.HasIndex(x => new { x.TenantId, x.FilialId, x.FilialTransfId });
+
+            });
+
+            modelBuilder.Entity<MovimentosEstoqueItens>(b =>
+            {
+                b.HasKey(x => x.Id);
+
+                b.HasOne<MovimentosEstoque>()
+                    .WithMany()
+                    .HasForeignKey(x => x.MovimentosEstoqueId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne<Insumos>()
+                    .WithMany()
+                    .HasForeignKey(x => x.InsumoId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Property(x => x.CreatedAt).HasColumnType("timestamp without time zone");
+                b.Property(x => x.UpdatedAt).HasColumnType("timestamp without time zone");
+                b.Property(x => x.DeletedAt).HasColumnType("timestamp without time zone");
+
+                b.HasIndex(x => new { x.MovimentosEstoqueId });
+
+
+            });
+
+
+
+            //############# STATUS TABLES #############
+
+            // MovimentosTipos 
+            var movtip = new List<MovimentosTipos>
+            {
+                new MovimentosTipos { Id = 1, Movimento = "Entrada"},
+                new MovimentosTipos { Id = 2, Movimento = "Saida" },
+                new MovimentosTipos { Id = 3, Movimento = "Retorno OE" },
+                new MovimentosTipos { Id = 4, Movimento = "Ajuste" },
+                new MovimentosTipos { Id = 5, Movimento = "Transferência" },
+                new MovimentosTipos { Id = 6, Movimento = "Entrada OC" },
+                new MovimentosTipos { Id = 7, Movimento = "Ent. Parcial OC" },
+                new MovimentosTipos { Id = 8, Movimento = "Saída OE" },
+                new MovimentosTipos { Id = 9, Movimento = "Entrada Transf." },
+                new MovimentosTipos { Id = 10, Movimento = "Retorno Transf." }
+            };
+            modelBuilder.Entity<MovimentosTipos>(b =>
+            {
+                b.HasKey(x => x.Id);
+                b.HasIndex(x => new { x.Id, x.Movimento }).IsUnique();
+                b.HasData(movtip);
+            });
+
+            // OrdensExpedienteStatus
+            var oes = new List<OrdensExpedienteStatus>
+            {
+                new OrdensExpedienteStatus { Id = 1, Status = "Pendente" },
+                new OrdensExpedienteStatus { Id = 2, Status = "Aberto" },
+                new OrdensExpedienteStatus { Id = 3, Status = "Fechado" }
+            };
+            modelBuilder.Entity<OrdensExpedienteStatus>(b =>
+            {
+                b.HasKey(x => x.Id);
+                b.HasIndex(x => new { x.Id, x.Status }).IsUnique();
+                b.HasData(oes);
+            });
+
+            // OrdensCompraStatus
+            var ocs = new List<OrdensCompraStatus>
+            {
+                new OrdensCompraStatus { Id = 1, Status = "Pendente"},
+                new OrdensCompraStatus { Id = 2, Status = "AReceber"},
+                new OrdensCompraStatus { Id = 3, Status = "RecebidoParcial"},
+                new OrdensCompraStatus { Id = 4, Status = "RecebidoTotal"},
+                new OrdensCompraStatus { Id = 5, Status = "CanceladoTotal"},
+                new OrdensCompraStatus { Id = 6, Status = "CanceladoParcial"}
+            };
+            modelBuilder.Entity<OrdensCompraStatus>(b =>
+            {
+                b.HasKey(x => x.Id);
+                b.HasIndex(x => new { x.Id, x.Status }).IsUnique();
+                b.HasData(ocs);
+            });
+
+            // EstoqueStatus
+            var stt = new List<EstoqueStatus>
+            {
+                new EstoqueStatus { Id = 1, Status = "Ideal" },
+                new EstoqueStatus { Id = 2, Status = "Atenção"},
+                new EstoqueStatus { Id = 3, Status = "Crítico"}
+            };
+            modelBuilder.Entity<EstoqueStatus>(b =>
+            {
+                b.HasKey(x => x.Id);
+                b.HasIndex(x => new { x.Id, x.Status }).IsUnique();
+                b.HasData(stt);
+            });
+
+            // AprovacaoStatus
+            var aprov = new List<AprovacaoStatus>
+            {
+                new AprovacaoStatus { Id = 1, Status = "Pendente" },
+                new AprovacaoStatus { Id = 2, Status = "Aprovado"},
+                new AprovacaoStatus { Id = 3, Status = "Rejeitado"},
+                new AprovacaoStatus { Id = 4, Status = "Aguardando"},
+                new AprovacaoStatus { Id = 5, Status = "Cancelado"}
+                // 1 = Pendente, 2 = Aprovado, 3 = Rejeitado, 4 = Aguardando, 5 = Cancelado 
+            };
+            modelBuilder.Entity<AprovacaoStatus>(b =>
+            {
+                b.HasKey(x => x.Id);
+                b.HasIndex(x => new { x.Id, x.Status }).IsUnique();
+                b.HasData(aprov);
+            });
+
+            //###############################
+
+
+
+            OrdensCompraMapping.Configure(modelBuilder);
             ApplySoftDeleteQueryFilters(modelBuilder);
             ApplyTenantStatusCompositeIndexes(modelBuilder);
             ApplyLowerCaseConvention(modelBuilder);

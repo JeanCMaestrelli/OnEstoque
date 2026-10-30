@@ -73,6 +73,7 @@ public class UsuariosController : ControllerBase
     {
         var u = await _repo.GetAllUsuarios(TenantId);
         if (u == null) return NotFound(ApiResponse.Fail("Nenhum usuário encontrado."));
+        foreach (var usuario in u) usuario.Senha = null!;
         return Ok(u);
     }
 

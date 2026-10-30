@@ -15,6 +15,7 @@
 
         public int FilialId { get; set; }
         public int InsumoId { get; set; }
+        public int EstoqueStatusId { get; set; }
         public decimal QuantidadeAtual { get; set; }
         public decimal CustoMedio { get; set; }
         public decimal CustoTotal { get; set; }

@@ -89,9 +89,6 @@ public class FornecedoresController : ControllerBase
         if (res.Any())
             return true;
 
-
-
-
         return false;
     }
 }

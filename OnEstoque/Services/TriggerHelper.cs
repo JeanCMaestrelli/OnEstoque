@@ -12,6 +12,7 @@ namespace OnEstoque.Services
         DECLARE
             max_codigo INT;
         BEGIN
+            PERFORM pg_advisory_xact_lock(hashtextextended(TG_TABLE_NAME || ':' || NEW.tenantid::text, 0));
             SELECT COALESCE(MAX(codigo), 0) + 1
             INTO max_codigo
             FROM {tableName}
@@ -47,13 +48,11 @@ namespace OnEstoque.Services
             migrationBuilder.Sql(TriggerHelper.CreateCodigoTriggerSql("usuarios"));
             migrationBuilder.Sql(TriggerHelper.CreateCodigoTriggerSql("perfis"));
             migrationBuilder.Sql(TriggerHelper.CreateCodigoTriggerSql("unidadesmedidas"));
-            migrationBuilder.Sql(TriggerHelper.CreateCodigoTriggerSql("ordensexpedientestatus"));
-            migrationBuilder.Sql(TriggerHelper.CreateCodigoTriggerSql("ordenscomprastatus"));
-            migrationBuilder.Sql(TriggerHelper.CreateCodigoTriggerSql("movimentostipos"));
             migrationBuilder.Sql(TriggerHelper.CreateCodigoTriggerSql("insumos"));
             migrationBuilder.Sql(TriggerHelper.CreateCodigoTriggerSql("fornecedores"));
             migrationBuilder.Sql(TriggerHelper.CreateCodigoTriggerSql("insumosfornecedores"));
             migrationBuilder.Sql(TriggerHelper.CreateCodigoTriggerSql("EstoquesFiliais"));
+            migrationBuilder.Sql(TriggerHelper.CreateCodigoTriggerSql("MovimentosEstoque"));
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
@@ -62,13 +61,11 @@ namespace OnEstoque.Services
             migrationBuilder.Sql(TriggerHelper.DropCodigoTriggerSql("usuarios"));
             migrationBuilder.Sql(TriggerHelper.DropCodigoTriggerSql("perfis"));
             migrationBuilder.Sql(TriggerHelper.DropCodigoTriggerSql("unidadesmedidas"));
-            migrationBuilder.Sql(TriggerHelper.DropCodigoTriggerSql("ordensexpedientestatus"));
-            migrationBuilder.Sql(TriggerHelper.DropCodigoTriggerSql("ordenscomprastatus"));
-            migrationBuilder.Sql(TriggerHelper.DropCodigoTriggerSql("movimentostipos"));
             migrationBuilder.Sql(TriggerHelper.DropCodigoTriggerSql("insumos"));
             migrationBuilder.Sql(TriggerHelper.DropCodigoTriggerSql("fornecedores"));
             migrationBuilder.Sql(TriggerHelper.DropCodigoTriggerSql("insumosfornecedores"));
             migrationBuilder.Sql(TriggerHelper.DropCodigoTriggerSql("EstoquesFiliais"));
+            migrationBuilder.Sql(TriggerHelper.DropCodigoTriggerSql("MovimentosEstoque"));
         }
     }
 }

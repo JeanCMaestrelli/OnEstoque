@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Frontend mantido em seu próprio repositório Git.
+/onestoque-frontend/

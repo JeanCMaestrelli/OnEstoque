@@ -16,6 +16,9 @@
         public string? Nome { get; set; } = string.Empty;
         public string? Login { get; set; } = string.Empty;
         public string? Senha { get; set; } = null!; // armazenar hash
+        public bool AprovaES { get; set; } = false;
+        public bool AprovaOC { get; set; } = false;
+        public bool AprovaOE { get; set; } = false;
         public bool VerOutrasFiliais { get; set; } = false;
 
         // Controle de auditoria

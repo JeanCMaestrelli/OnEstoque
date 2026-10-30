@@ -9,11 +9,13 @@ public class ErrorHandlingMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly IHostEnvironment _env;
+    private readonly ILogger<ErrorHandlingMiddleware> _logger;
 
-    public ErrorHandlingMiddleware(RequestDelegate next, IHostEnvironment env)
+    public ErrorHandlingMiddleware(RequestDelegate next, IHostEnvironment env, ILogger<ErrorHandlingMiddleware> logger)
     {
         _next = next;
         _env = env;
+        _logger = logger;
     }
 
     public async Task Invoke(HttpContext context)
@@ -39,6 +41,8 @@ public class ErrorHandlingMiddleware
     private Task HandleExceptionAsync(HttpContext context, Exception ex, HttpStatusCode statusCode, string message)
     {
         ApiResponse response;
+
+        _logger.LogError(ex, "Erro capturado pelo middleware");
 
         if (_env.IsDevelopment())
         {

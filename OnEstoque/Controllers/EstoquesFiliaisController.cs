@@ -34,10 +34,18 @@ public class EstoquesFiliaisController : ControllerBase
         return p == null ? NotFound(ApiResponse.Fail("Insumo não encontrado no estoque.")) : Ok(p);
     }
 
-    [HttpGet("tenant/{tenantId}/filial/{filialId}")]
-    public async Task<IActionResult> GetByTenant(int tenantId,int filialId)
+
+    [HttpGet("tenant/{tenantId}/status")]
+    public async Task<IActionResult> GetStatusEstoque(int tenantId)
     {
-        var list = await _repo.GetByTenantAsync(tenantId, filialId);
+        var p = await _repo.GetStatusEstoque(tenantId);
+        return p == null ? NotFound(ApiResponse.Fail("Status não encontrado.")) : Ok(p);
+    }
+
+    [HttpGet("tenant/{tenantId}/filial/{filialId}/page/{page}/size/{pageSize}")]
+    public async Task<IActionResult> GetByTenant(int tenantId, int filialId, int page, int pageSize, [FromQuery] int? statusId = null)
+    {
+        var list = await _repo.GetByTenantAsync(tenantId, filialId, page, pageSize, statusId);
         return Ok(list);
     }
 

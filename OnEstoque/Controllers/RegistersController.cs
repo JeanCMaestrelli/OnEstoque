@@ -68,9 +68,13 @@ public class RegistersController : ControllerBase
     [HttpGet()]
     public async Task<IActionResult> GetAll()
     {
-        var list = await _repo.GetAllAsync();
-        foreach (var r in list) r.Senha = null;
-        return Ok(list);
+        // Keep the legacy array response while limiting it to the authenticated tenant.
+        if (!int.TryParse(User.FindFirst("TenantId")?.Value, out var tenantId) || tenantId <= 0)
+            return Unauthorized(ApiResponse.Fail("Tenant do usuário autenticado inválido."));
+        var register = await _repo.GetByIdAsync(tenantId);
+        if (register == null) return Ok(Array.Empty<Registers>());
+        register.Senha = null;
+        return Ok(new[] { register });
     }
 
     [HttpPut("tenant/{tenantid}/usuario/{usuarioid}")]

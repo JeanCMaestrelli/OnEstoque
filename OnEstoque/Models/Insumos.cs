@@ -13,6 +13,8 @@
 
         public string Nome { get; set; } = null!;
         public int UnidadeMedidaId { get; set; }
+        public decimal EstoqueMinimo { get; set; }
+        public decimal EstoqueIdeal { get; set; }
 
         // Controle de auditoria
         public DateTime? CreatedAt { get; set; }
