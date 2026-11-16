@@ -21,6 +21,13 @@ public class PermissoesController : ControllerBase
         if (CodTela != permissao.CodTela || tenantId != permissao.TenantId || telaId != permissao.TelaId || perfilId != permissao.IdPerfil)
             return BadRequest("Id/TenantId inválido ou payload inválido.");
 
+        if (!await _repo.ReferenciasValidasAsync(tenantId, perfilId, telaId, CodTela!))
+            return BadRequest(ApiResponse.Fail("O perfil ou a tela não corresponde a um cadastro válido deste tenant."));
+
+        permissao.Id = 0;
+        permissao.Deleted = false;
+        permissao.DeletedAt = null;
+        permissao.DeletedBy = null;
         permissao.CreatedAt = DateTime.Now;
         permissao.UpdatedAt = DateTime.Now;
 
@@ -52,9 +59,20 @@ public class PermissoesController : ControllerBase
 
         var existing = await _repo.GetByIdAsync(tenantId, id);
         if (existing == null) return NotFound();
-        permissao.UpdatedAt = DateTime.Now;
-        permissao.UpdatedBy = permissao.UpdatedBy;
-        await _repo.UpdateAsync(permissao);
+        if (existing.IdPerfil != perfilId || existing.TelaId != telaId || existing.CodTela != CodTela ||
+            !await _repo.ReferenciasValidasAsync(tenantId, perfilId, telaId, CodTela!))
+            return BadRequest(ApiResponse.Fail("O registro não corresponde ao perfil e à tela informados."));
+
+        // Preserva a criação e altera somente as permissões editáveis.
+        // Datas UTC do navegador não devem sobrescrever timestamp sem fuso.
+        existing.Ler = permissao.Ler;
+        existing.Salvar = permissao.Salvar;
+        existing.Editar = permissao.Editar;
+        existing.Excluir = permissao.Excluir;
+        existing.IsActive = permissao.IsActive;
+        existing.UpdatedAt = DateTime.Now;
+        existing.UpdatedBy = permissao.UpdatedBy;
+        await _repo.UpdateAsync(existing);
         return NoContent();
     }
 

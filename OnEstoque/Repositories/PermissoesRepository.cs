@@ -20,6 +20,10 @@ namespace OnEstoque.Repositories
             _Dapper = dapper;
         }
 
+        public async Task<bool> ReferenciasValidasAsync(int tenantId, int perfilId, int telaId, string codTela)
+            => await _ctx.Perfis.AnyAsync(x => x.TenantId == tenantId && x.Id == perfilId)
+                && await _ctx.Telas.AnyAsync(x => x.Id == telaId && x.CodTela == codTela);
+
         public async Task AddAsync(Permissoes permissao)
         {
             await _ctx.Permissoes.AddAsync(permissao);
@@ -33,7 +37,7 @@ namespace OnEstoque.Repositories
             {
                 query = @"select * from permissoes 
               where tenantid = @TenantId 
-              and idperfil = @PerfilId";
+              and idperfil = @PerfilId and deleted = false";
 
 
                 var result = await connection.QueryAsync<Permissoes>(query, new { TenantId = tenantId, PerfilId = perfilId });

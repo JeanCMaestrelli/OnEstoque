@@ -17,7 +17,7 @@ public sealed class ApiAuthorizationFilter : IAsyncActionFilter
         ["Registers"] = "CAD_EMPRESA", ["Filiais"] = "CAD_FILIAL", ["Fornecedores"] = "CAD_FORNECEDOR",
         ["Insumos"] = "CAD_INSUMOS", ["EstoquesFiliais"] = "CAD_ESTOQUE", ["MovimentosEstoque"] = "CAD_MOVIMENTOS_ESTOQUE",
         ["InsumosFornecedores"] = "CAD_INSUMOS_FORNECEDOR", ["Perfis"] = "CAD_PERMISSOES", ["Permissoes"] = "CAD_PERMISSOES",
-        ["UnidadesMedidas"] = "CAD_UNIDADE_MEDIDA", ["Usuarios"] = "CAD_USUARIOS", ["OrdensCompra"] = "CAD_OC", ["Painel"] = "HOME"
+        ["UnidadesMedidas"] = "CAD_UNIDADE_MEDIDA", ["Usuarios"] = "CAD_USUARIOS", ["OrdensCompra"] = "CAD_OC", ["Painel"] = "HOME", ["Secoes"] = "CAD_SECOES", ["OrdensExpediente"] = "CAD_OE"
     };
 
     private readonly AppDbContext _db;
@@ -44,6 +44,11 @@ public sealed class ApiAuthorizationFilter : IAsyncActionFilter
         {
             var podeOperarOC = bool.TryParse(principal.FindFirstValue("AprovaOC"), out var aprovaOC) && aprovaOC;
             hasActionPermission = podeOperarOC || verb.Equals("GET", StringComparison.OrdinalIgnoreCase) && HasPermission(principal, screen, "Ler");
+        }
+        if (controller.Equals("OrdensExpediente", StringComparison.OrdinalIgnoreCase))
+        {
+            var aprova = bool.TryParse(principal.FindFirstValue("AprovaOE"), out var pode) && pode;
+            hasActionPermission = aprova || HasPermission(principal, "CAD_OE", "Ler");
         }
         if (isMovementCreate)
             hasActionPermission = HasPermission(principal, screen, "Salvar") || HasPermission(principal, screen, "Editar");

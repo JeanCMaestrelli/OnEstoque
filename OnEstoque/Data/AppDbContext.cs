@@ -32,6 +32,14 @@ namespace OnEstoque.Data
         public DbSet<OrdensCompraItem> OrdensCompraItem { get; set; } = null!;
         public DbSet<OrdensCompraHistorico> OrdensCompraHistorico { get; set; } = null!;
 
+        public DbSet<OrdensExpediente> OrdensExpediente { get; set; } = null!;
+        public DbSet<OrdensExpedienteItem> OrdensExpedienteItem { get; set; } = null!;
+        public DbSet<OrdensExpedienteSecao> OrdensExpedienteSecao { get; set; } = null!;
+        public DbSet<OrdensExpedienteEvento> OrdensExpedienteEvento { get; set; } = null!;
+        public DbSet<Secoes> Secoes { get; set; } = null!;
+        public DbSet<SecoesSaldos> SecoesSaldos { get; set; } = null!;
+        public DbSet<SecoesHistorico> SecoesHistorico { get; set; } = null!;
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -86,6 +94,7 @@ namespace OnEstoque.Data
             var telas = new List<Telas>
             {
                 new Telas { Id = 1, CodTela = "HOME", NomeTela = "Home" },
+                new Telas { Id = 17, CodTela = "CAD_SECOES", NomeTela = "Cadastro de Seções" },
                 new Telas { Id = 2, CodTela = "CAD_EMPRESA", NomeTela = "Cadastro de Empresa" },
                 new Telas { Id = 3, CodTela = "CAD_FILIAL", NomeTela = "Cadastro de Filial" },
                 new Telas { Id = 4, CodTela = "CAD_FORNECEDOR", NomeTela = "Cadastro de Fornecedor" },
@@ -354,7 +363,8 @@ namespace OnEstoque.Data
             {
                 new OrdensExpedienteStatus { Id = 1, Status = "Pendente" },
                 new OrdensExpedienteStatus { Id = 2, Status = "Aberto" },
-                new OrdensExpedienteStatus { Id = 3, Status = "Fechado" }
+                new OrdensExpedienteStatus { Id = 3, Status = "Fechado" },
+                new OrdensExpedienteStatus { Id = 4, Status = "Cancelado" }
             };
             modelBuilder.Entity<OrdensExpedienteStatus>(b =>
             {
@@ -416,10 +426,14 @@ namespace OnEstoque.Data
 
 
             OrdensCompraMapping.Configure(modelBuilder);
+            OrdensExpedienteMapping.Configure(modelBuilder);
             ApplySoftDeleteQueryFilters(modelBuilder);
             ApplyTenantStatusCompositeIndexes(modelBuilder);
             ApplyLowerCaseConvention(modelBuilder);
             ApplyUniqueIndexesWithSoftDelete(modelBuilder);
+            // A convenção geral não pode substituir a unicidade da OE aberta.
+            modelBuilder.Entity<OrdensExpediente>().HasIndex(x => new { x.TenantId, x.FilialId })
+                .HasFilter("deleted = false AND ordemexpedientestatusid IN (1, 2)");
         }
 
         private static void ApplySoftDeleteQueryFilters(ModelBuilder modelBuilder)

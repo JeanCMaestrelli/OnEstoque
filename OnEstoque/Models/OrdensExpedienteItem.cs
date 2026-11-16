@@ -1,31 +1,26 @@
-﻿namespace OnEstoque.Models
+namespace OnEstoque.Models;
+
+public class OrdensExpedienteItem
 {
-    public class OrdensExpedienteItem
-    {
-        public int Id { get; set; }
-
-        // Identificador do Tenant
-        public int TenantId { get; set; }
-
-        // Identificador sequencial por Tenant (1..N)
-        public int Codigo { get; set; }
-
-        public int OrdemExpedienteId { get; set; }
-        public int InsumoId { get; set; }
-        public decimal Quantidade { get; set; }
-        public int? UsuarioInclusaoId { get; set; }
-        public bool ConfirmadoPorGestor { get; set; } = false;
-        public DateTime? DataConfirmacao { get; set; }
-
-
-        // Auditoria mínima
-        public DateTime CreatedAt { get; set; }
-        public int? CreatedBy { get; set; }
-        public DateTime? UpdatedAt { get; set; }
-        public int? UpdatedBy { get; set; }
-        public DateTime? DeletedAt { get; set; }
-        public int? DeletedBy { get; set; }
-        public bool IsActive { get; set; } = true;
-        public bool Deleted { get; set; } = false;
-    }
+    public int Id { get; set; }
+    public int TenantId { get; set; }
+    public int OrdemExpedienteId { get; set; }
+    public int SecaoId { get; set; }
+    public int InsumoId { get; set; }
+    public decimal SaldoInicial { get; set; }
+    public decimal Solicitado { get; set; }
+    public decimal Atendido { get; set; }
+    public decimal Falta { get; set; }
+    public decimal Abastecimentos { get; set; }
+    public decimal TransferenciasRecebidas { get; set; }
+    public decimal TransferenciasEnviadas { get; set; }
+    public decimal Devolucoes { get; set; }
+    public decimal Perdas { get; set; }
+    public decimal Ajustes { get; set; }
+    public decimal? DevolucaoFinal { get; set; }
+    public decimal? Permanencia { get; set; }
+    public decimal? PerdaFinal { get; set; }
+    public string? MotivoPerdaFinal { get; set; }
+    public decimal? Consumo { get; set; }
+    public decimal CustoMedio { get; set; }
 }

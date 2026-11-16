@@ -13,6 +13,7 @@ public sealed class PainelController(AppDbContext db) : ControllerBase
 {
     private bool Ler(string tela) => bool.TryParse(User.FindFirstValue($"{tela}_Ler"), out var permitido) && permitido;
     private bool AprovaOC => bool.TryParse(User.FindFirstValue("AprovaOC"), out var permitido) && permitido;
+    private bool AprovaOE => bool.TryParse(User.FindFirstValue("AprovaOE"), out var permitido) && permitido;
 
     [HttpGet("filiais")]
     public async Task<IActionResult> Filiais(int tenantId, CancellationToken ct)
@@ -33,7 +34,8 @@ public sealed class PainelController(AppDbContext db) : ControllerBase
         var estoque = Ler("CAD_ESTOQUE");
         var movimentos = Ler("CAD_MOVIMENTOS_ESTOQUE");
         var compras = Ler("CAD_OC") || AprovaOC;
-        object? estoqueResumo = null, movimentosResumo = null, comprasResumo = null;
+        var expedientes = Ler("CAD_OE") || AprovaOE;
+        object? estoqueResumo = null, movimentosResumo = null, comprasResumo = null, expedientesResumo = null;
         if (estoque)
         {
             var saldos = await (from ins in db.Insumos.AsNoTracking()
@@ -62,6 +64,20 @@ public sealed class PainelController(AppDbContext db) : ControllerBase
                 Itens = await abertas.Where(x => x.OrdemCompraStatusId == 1 || x.OrdemCompraStatusId == 2).OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
                     .Select(x => new { x.Id, x.Codigo, x.CreatedAt, StatusId = x.OrdemCompraStatusId }).Take(5).ToListAsync(ct) };
         }
-        return Ok(new { Estoque = estoqueResumo, Movimentos = movimentosResumo, Compras = comprasResumo, AtualizadoEm = DateTimeOffset.Now });
+        if (expedientes)
+        {
+            var abertas = db.OrdensExpediente.AsNoTracking().Where(x => x.TenantId == acesso.TenantId && !x.Deleted && x.FilialId == filialId &&
+                (x.OrdemExpedienteStatusId == 1 || x.OrdemExpedienteStatusId == 2));
+            expedientesResumo = new {
+                Pendentes = await abertas.CountAsync(x => x.OrdemExpedienteStatusId == 1, ct),
+                EmAndamento = await abertas.CountAsync(x => x.OrdemExpedienteStatusId == 2, ct),
+                Itens = await abertas.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Select(x => new {
+                    x.Id, x.Codigo, x.CreatedAt, x.AprovadoAt, StatusId = x.OrdemExpedienteStatusId,
+                    TotalSecoes = db.OrdensExpedienteSecao.Count(s => s.TenantId == acesso.TenantId && s.OrdemExpedienteId == x.Id),
+                    SecoesConferidas = db.OrdensExpedienteSecao.Count(s => s.TenantId == acesso.TenantId && s.OrdemExpedienteId == x.Id && s.Conferida)
+                }).Take(5).ToListAsync(ct)
+            };
+        }
+        return Ok(new { Estoque = estoqueResumo, Movimentos = movimentosResumo, Compras = comprasResumo, Expedientes = expedientesResumo, AtualizadoEm = DateTimeOffset.Now });
     }
 }

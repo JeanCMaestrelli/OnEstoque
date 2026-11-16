@@ -102,6 +102,8 @@ builder.Services.AddScoped<IInsumosFornecedoresRepository, InsumosFornecedoresRe
 builder.Services.AddScoped<IEstoquesFiliaisRepository, EstoquesFiliaisRepository>();
 builder.Services.AddScoped<IMovimentosEstoqueRepository, MovimentosEstoqueRepository>();
 builder.Services.AddScoped<IOrdensCompraRepository, OrdensCompraRepository>();
+builder.Services.AddScoped<SecoesRepository>();
+builder.Services.AddScoped<IOrdensExpedienteRepository, OrdensExpedienteRepository>();
 
 // CORS configurável por ambiente (appsettings / variáveis de ambiente)
 var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();

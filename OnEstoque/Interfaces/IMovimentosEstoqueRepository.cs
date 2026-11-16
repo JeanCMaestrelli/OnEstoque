@@ -14,6 +14,7 @@ namespace OnEstoque.Interfaces
         Task<IEnumerable<MovimentosEstoqueItensDesc>> GetItensMovimentosAsync(int TenantId, int MovimentosEstoqueId);
         Task<ResponseDto> AprovarMovimentoAsync(int tenantId, int usuarioId, int id, int aprovado, string? motivo);
         Task<ResponseDto<int>> AddAsync(MovimentosEstoqueDTO movimentosEstoque);
+        Task<ResponseDto> Saida(MovimentosEstoque movimento);
         Task<ResponseDto> Entrada(MovimentosEstoque movimento);
         Task UpdateAsync(MovimentosEstoqueDTO movimentosEstoque);
         Task RemoveAsync(MovimentosEstoque movimentosEstoque);

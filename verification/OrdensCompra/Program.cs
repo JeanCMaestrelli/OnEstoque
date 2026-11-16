@@ -192,6 +192,7 @@ finally
 
 sealed class FailingEntry(IMovimentosEstoqueRepository inner) : IMovimentosEstoqueRepository
 {
+    public Task<ResponseDto> Saida(MovimentosEstoque m) => inner.Saida(m);
     public async Task<ResponseDto> Entrada(MovimentosEstoque m) { await inner.Entrada(m); return new() { IsOk = false, Error = "Falha simulada após atualizar estoque em memória." }; }
     public Task<MovimentosEstoque?> GetByIdAsync(int t, int id) => inner.GetByIdAsync(t, id);
     public Task<PagedResult<MovimentosEstoqueDesc>> GetMovimentosAsync(int t, int f, int p, int s, int? statusId = null, int? codigo = null) => inner.GetMovimentosAsync(t, f, p, s, statusId, codigo);

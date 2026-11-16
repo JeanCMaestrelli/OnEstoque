@@ -1264,6 +1264,349 @@ namespace OnEstoque.Migrations
                         });
                 });
 
+            modelBuilder.Entity("OnEstoque.Models.OrdensExpediente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AprovadoAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("aprovadoat");
+
+                    b.Property<int?>("AprovadoBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("aprovadoby");
+
+                    b.Property<int>("Codigo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("codigo");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Codigo"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("createdat");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("createdby");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("deleted");
+
+                    b.Property<DateTime?>("FechadoAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("fechadoat");
+
+                    b.Property<int?>("FechadoBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("fechadoby");
+
+                    b.Property<int>("FilialId")
+                        .HasColumnType("integer")
+                        .HasColumnName("filialid");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("observacao");
+
+                    b.Property<int>("OrdemExpedienteStatusId")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordemexpedientestatusid");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenantid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("updatedat");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("updatedby");
+
+                    b.Property<int>("Versao")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("versao");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ordensexpediente");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_ordensexpediente_tenantid_id");
+
+                    b.HasIndex("FilialId")
+                        .HasDatabaseName("ix_ordensexpediente_filialid");
+
+                    b.HasIndex("OrdemExpedienteStatusId")
+                        .HasDatabaseName("ix_ordensexpediente_ordemexpedientestatusid");
+
+                    b.HasIndex("TenantId", "Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ordensexpediente_tenantid_codigo")
+                        .HasFilter("deleted = false");
+
+                    b.HasIndex("TenantId", "FilialId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_oe_aberta")
+                        .HasFilter("deleted = false AND ordemexpedientestatusid IN (1, 2)");
+
+                    b.ToTable("ordensexpediente");
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.OrdensExpedienteEvento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("createdat");
+
+                    b.Property<string>("Dados")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("dados");
+
+                    b.Property<Guid?>("EstornoDeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("estornodeid");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("hash");
+
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("motivo");
+
+                    b.Property<int?>("MovimentosEstoqueId")
+                        .HasColumnType("integer")
+                        .HasColumnName("movimentosestoqueid");
+
+                    b.Property<int>("OrdemExpedienteId")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordemexpedienteid");
+
+                    b.Property<string>("Snapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("snapshot");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenantid");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("tipo");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer")
+                        .HasColumnName("usuarioid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ordensexpedienteevento");
+
+                    b.HasIndex("EstornoDeId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ordensexpedienteevento_estornodeid");
+
+                    b.HasIndex("MovimentosEstoqueId")
+                        .HasDatabaseName("ix_ordensexpedienteevento_movimentosestoqueid");
+
+                    b.HasIndex("TenantId", "OrdemExpedienteId", "CreatedAt")
+                        .HasDatabaseName("ix_ordensexpedienteevento_tenantid_ordemexpedienteid_createdat");
+
+                    b.ToTable("ordensexpedienteevento");
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.OrdensExpedienteItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Abastecimentos")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("abastecimentos");
+
+                    b.Property<decimal>("Ajustes")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("ajustes");
+
+                    b.Property<decimal>("Atendido")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("atendido");
+
+                    b.Property<decimal?>("Consumo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("consumo");
+
+                    b.Property<decimal>("CustoMedio")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("customedio");
+
+                    b.Property<decimal?>("DevolucaoFinal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("devolucaofinal");
+
+                    b.Property<decimal>("Devolucoes")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("devolucoes");
+
+                    b.Property<decimal>("Falta")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("falta");
+
+                    b.Property<int>("InsumoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("insumoid");
+
+                    b.Property<string>("MotivoPerdaFinal")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("motivoperdafinal");
+
+                    b.Property<int>("OrdemExpedienteId")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordemexpedienteid");
+
+                    b.Property<decimal?>("PerdaFinal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("perdafinal");
+
+                    b.Property<decimal>("Perdas")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("perdas");
+
+                    b.Property<decimal?>("Permanencia")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("permanencia");
+
+                    b.Property<decimal>("SaldoInicial")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("saldoinicial");
+
+                    b.Property<int>("SecaoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("secaoid");
+
+                    b.Property<decimal>("Solicitado")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("solicitado");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenantid");
+
+                    b.Property<decimal>("TransferenciasEnviadas")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("transferenciasenviadas");
+
+                    b.Property<decimal>("TransferenciasRecebidas")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("transferenciasrecebidas");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ordensexpedienteitem");
+
+                    b.HasIndex("InsumoId")
+                        .HasDatabaseName("ix_ordensexpedienteitem_insumoid");
+
+                    b.HasIndex("TenantId", "SecaoId")
+                        .HasDatabaseName("ix_ordensexpedienteitem_tenantid_secaoid");
+
+                    b.HasIndex("TenantId", "OrdemExpedienteId", "SecaoId", "InsumoId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ordensexpedienteitem_tenantid_ordemexpedienteid_secaoid_ins~");
+
+                    b.ToTable("ordensexpedienteitem", t =>
+                        {
+                            t.HasCheckConstraint("ck_oe_item", "saldoinicial >= 0 AND solicitado >= 0 AND atendido >= 0 AND falta >= 0 AND (consumo IS NULL OR consumo >= 0) AND (permanencia IS NULL OR permanencia >= 0)");
+                        });
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.OrdensExpedienteSecao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Conferida")
+                        .HasColumnType("boolean")
+                        .HasColumnName("conferida");
+
+                    b.Property<DateTime?>("ConferidaAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("conferidaat");
+
+                    b.Property<int?>("ConferidaBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("conferidaby");
+
+                    b.Property<int>("OrdemExpedienteId")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordemexpedienteid");
+
+                    b.Property<int>("SecaoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("secaoid");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenantid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ordensexpedientesecao");
+
+                    b.HasIndex("TenantId", "SecaoId")
+                        .HasDatabaseName("ix_ordensexpedientesecao_tenantid_secaoid");
+
+                    b.HasIndex("TenantId", "OrdemExpedienteId", "SecaoId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ordensexpedientesecao_tenantid_ordemexpedienteid_secaoid");
+
+                    b.ToTable("ordensexpedientesecao");
+                });
+
             modelBuilder.Entity("OnEstoque.Models.OrdensExpedienteStatus", b =>
                 {
                     b.Property<int>("Id")
@@ -1302,6 +1645,11 @@ namespace OnEstoque.Migrations
                         {
                             Id = 3,
                             Status = "Fechado"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Status = "Cancelado"
                         });
                 });
 
@@ -1598,6 +1946,176 @@ namespace OnEstoque.Migrations
                     b.ToTable("registers");
                 });
 
+            modelBuilder.Entity("OnEstoque.Models.Secoes", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Codigo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("codigo");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Codigo"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("createdat");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("createdby");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("deleted");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("descricao");
+
+                    b.Property<int>("FilialId")
+                        .HasColumnType("integer")
+                        .HasColumnName("filialid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("isactive");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenantid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("updatedat");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("updatedby");
+
+                    b.HasKey("Id")
+                        .HasName("pk_secoes");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_secoes_tenantid_id");
+
+                    b.HasIndex("FilialId")
+                        .HasDatabaseName("ix_secoes_filialid");
+
+                    b.HasIndex("TenantId", "Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_secoes_tenantid_codigo")
+                        .HasFilter("deleted = false");
+
+                    b.HasIndex("TenantId", "FilialId", "Descricao")
+                        .IsUnique()
+                        .HasDatabaseName("ix_secoes_tenantid_filialid_descricao")
+                        .HasFilter("deleted = false");
+
+                    b.HasIndex("TenantId", "IsActive", "Deleted")
+                        .HasDatabaseName("ix_secoes_tenantid_isactive_deleted");
+
+                    b.ToTable("secoes");
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.SecoesHistorico", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("createdat");
+
+                    b.Property<int>("SecaoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("secaoid");
+
+                    b.Property<string>("Snapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("snapshot");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenantid");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer")
+                        .HasColumnName("usuarioid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_secoeshistorico");
+
+                    b.HasIndex("TenantId", "SecaoId")
+                        .HasDatabaseName("ix_secoeshistorico_tenantid_secaoid");
+
+                    b.ToTable("secoeshistorico");
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.SecoesSaldos", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("CustoMedio")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("customedio");
+
+                    b.Property<int>("FilialId")
+                        .HasColumnType("integer")
+                        .HasColumnName("filialid");
+
+                    b.Property<int>("InsumoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("insumoid");
+
+                    b.Property<decimal>("Quantidade")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("quantidade");
+
+                    b.Property<int>("SecaoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("secaoid");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenantid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_secoessaldos");
+
+                    b.HasIndex("InsumoId")
+                        .HasDatabaseName("ix_secoessaldos_insumoid");
+
+                    b.HasIndex("TenantId", "SecaoId")
+                        .HasDatabaseName("ix_secoessaldos_tenantid_secaoid");
+
+                    b.HasIndex("TenantId", "FilialId", "SecaoId", "InsumoId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_secoessaldos_tenantid_filialid_secaoid_insumoid");
+
+                    b.ToTable("secoessaldos", t =>
+                        {
+                            t.HasCheckConstraint("ck_secao_saldo", "quantidade >= 0 AND customedio >= 0");
+                        });
+                });
+
             modelBuilder.Entity("OnEstoque.Models.Telas", b =>
                 {
                     b.Property<int>("Id")
@@ -1630,6 +2148,12 @@ namespace OnEstoque.Migrations
                             Id = 1,
                             CodTela = "HOME",
                             NomeTela = "Home"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CodTela = "CAD_SECOES",
+                            NomeTela = "Cadastro de Seções"
                         },
                         new
                         {
@@ -2063,6 +2587,81 @@ namespace OnEstoque.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("OnEstoque.Models.OrdensExpediente", b =>
+                {
+                    b.HasOne("OnEstoque.Models.Filiais", null)
+                        .WithMany()
+                        .HasForeignKey("FilialId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnEstoque.Models.OrdensExpedienteStatus", null)
+                        .WithMany()
+                        .HasForeignKey("OrdemExpedienteStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.OrdensExpedienteEvento", b =>
+                {
+                    b.HasOne("OnEstoque.Models.OrdensExpedienteEvento", null)
+                        .WithMany()
+                        .HasForeignKey("EstornoDeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("OnEstoque.Models.MovimentosEstoque", null)
+                        .WithMany()
+                        .HasForeignKey("MovimentosEstoqueId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("OnEstoque.Models.OrdensExpediente", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OrdemExpedienteId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.OrdensExpedienteItem", b =>
+                {
+                    b.HasOne("OnEstoque.Models.Insumos", null)
+                        .WithMany()
+                        .HasForeignKey("InsumoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnEstoque.Models.OrdensExpediente", null)
+                        .WithMany("Itens")
+                        .HasForeignKey("TenantId", "OrdemExpedienteId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnEstoque.Models.Secoes", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SecaoId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.OrdensExpedienteSecao", b =>
+                {
+                    b.HasOne("OnEstoque.Models.OrdensExpediente", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OrdemExpedienteId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnEstoque.Models.Secoes", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SecaoId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("OnEstoque.Models.Permissoes", b =>
                 {
                     b.HasOne("OnEstoque.Models.Perfis", null)
@@ -2074,6 +2673,41 @@ namespace OnEstoque.Migrations
                     b.HasOne("OnEstoque.Models.Telas", null)
                         .WithMany()
                         .HasForeignKey("TelaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.Secoes", b =>
+                {
+                    b.HasOne("OnEstoque.Models.Filiais", null)
+                        .WithMany()
+                        .HasForeignKey("FilialId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.SecoesHistorico", b =>
+                {
+                    b.HasOne("OnEstoque.Models.Secoes", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SecaoId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.SecoesSaldos", b =>
+                {
+                    b.HasOne("OnEstoque.Models.Insumos", null)
+                        .WithMany()
+                        .HasForeignKey("InsumoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnEstoque.Models.Secoes", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SecaoId")
+                        .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -2093,6 +2727,11 @@ namespace OnEstoque.Migrations
                 });
 
             modelBuilder.Entity("OnEstoque.Models.OrdensCompra", b =>
+                {
+                    b.Navigation("Itens");
+                });
+
+            modelBuilder.Entity("OnEstoque.Models.OrdensExpediente", b =>
                 {
                     b.Navigation("Itens");
                 });

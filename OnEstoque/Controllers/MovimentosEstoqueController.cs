@@ -38,6 +38,9 @@ namespace OnEstoque.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
+            if (dto.IdOE != 0)
+                return BadRequest(ApiResponse.Fail("Movimentos de OE devem ser registrados no expediente."));
+
             if (dto.IdOC != 0)
                 return BadRequest(ApiResponse.Fail("Entradas de ordem de compra devem ser registradas pela conferência da ordem."));
 
